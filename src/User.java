@@ -22,4 +22,12 @@ public class User {
     public boolean checkPassword(String input) {
         return this.password.equals(input);
     }
+
+    public String toCsv() {
+        return userID + "," + quote(username) + "," + quote(password);
+    }
+
+    private static String quote(String value) {
+        return "\"" + value.replace("\"", "\"\"") + "\"";
+    }
 }

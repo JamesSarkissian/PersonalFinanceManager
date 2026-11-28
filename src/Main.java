@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.io.IOException;
 
 
 public class Main {
@@ -8,7 +9,25 @@ public class Main {
     private static int nextUserID = 1;
     private static int nextTransactionID = 1;
 
+    
+
     public static void main(String[] args) {
+
+        try {
+            manager.loadData();
+            nextTransactionID = manager.getNextTransactionID();
+
+            users = DataHandler.loadUsers();
+
+            for (User user : users) {
+                nextUserID = Math.max(nextUserID, user.getUserID() + 1);
+            }
+
+        } catch (IOException e) {
+            IO.println("Could not load transactions: " + e.getMessage());
+            return;
+        }
+
         while (true) {
             IO.println("\n--- Personal Finance Manager ---");
             IO.println("1. Register");
@@ -57,6 +76,15 @@ public class Main {
 
         User user = new User(nextUserID, username, password);
         users.add(user);
+
+        try {
+            DataHandler.saveUsers(users);
+            nextUserID++;
+            IO.println("Account created and saved!");
+        } catch (IOException e) {
+            users.remove(user);
+            IO.println("Could not save account: " + e.getMessage());
+        }
         nextUserID++;
 
         IO.println("Account created successfully!");
@@ -138,7 +166,12 @@ public class Main {
         manager.addTransaction(transaction);
         nextTransactionID++;
 
-        IO.println("Transaction added successfully!");
+        try {
+            manager.saveData();
+            IO.println("Transaction added and saved!");
+        } catch (IOException e) {
+            IO.println("Transaction added in memory, but not saved: " + e.getMessage());
+        }
     }
 
     
@@ -158,7 +191,12 @@ public class Main {
                 transactionID, user.getUserID());
 
         if (removed) {
-            IO.println("Transaction removed successfully!");
+            try {
+                manager.saveData();
+                IO.println("Transaction removed and saved!");
+            } catch (IOException e) {
+                IO.println("Removed in memory, but not saved: " + e.getMessage());
+            }
         } else {
             IO.println("Transaction not found.");
         }
