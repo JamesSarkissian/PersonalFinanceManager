@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.io.IOException;
 
 public class TransactionManager {
     private ArrayList<Transaction> transactions;
@@ -61,6 +62,24 @@ public class TransactionManager {
         }
 
         return userTransactions;
+    }
+
+    public void loadData() throws IOException {
+        transactions = DataHandler.load();
+    }
+
+    public void saveData() throws IOException {
+        DataHandler.save(transactions);
+    }
+
+    public int getNextTransactionID() {
+        int highestID = 0;
+
+        for (Transaction transaction : transactions) {
+            highestID = Math.max(highestID, transaction.getTransactionID());
+        }
+
+        return highestID + 1;
     }
 
 

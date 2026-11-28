@@ -50,4 +50,16 @@ public class Transaction {
         return this.transactionID + " | " + description 
             + " | $" + String.format("%.2f", this.amount) + " | " + this.category;
     }
+
+    public String toCsv() {
+        return transactionID + "," +
+            userID + "," +
+            amount + "," +
+            quote(description) + "," +
+            quote(category);
+    }
+
+    private static String quote(String value) {
+        return "\"" + value.replace("\"", "\"\"") + "\"";
+    }   
 }
